@@ -1,0 +1,444 @@
+<title>Cortex Todo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: phone mock on the left, design controls + notes on the right; stacks on narrow screens. */
+:root {
+  --bg: #eef1f6; --fg: #16181d; --muted: #5d6472; --line: #d5dae3;
+  --panel: #ffffff; --accent: #0a66d8; --seg: #e1e5ec; --seg-on: #ffffff;
+  --sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1015; --fg: #eceef3; --muted: #9aa1ae; --line: #2a2e37;
+  --panel: #171a21; --accent: #5aa2ff; --seg: #232731; --seg-on: #3a3f4b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1015; --fg: #eceef3; --muted: #9aa1ae; --line: #2a2e37;
+  --panel: #171a21; --accent: #5aa2ff; --seg: #232731; --seg-on: #3a3f4b; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sys); }
+[hidden] { display: none !important; }
+
+.wrap { display: grid; grid-template-columns: auto minmax(0, 340px); gap: 48px; justify-content: center; align-items: start;
+  padding-block: 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+@media (max-width: 819px) { .wrap { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 28px; } }
+
+/* ---------- iPhone ---------- */
+.device { padding: 11px; background: #0b0b0d; border-radius: 66px; box-shadow: 0 0 0 1.5px #3a3a3e, 0 30px 60px -20px rgba(0,0,0,.45); }
+.phone {
+  --ios-bg: #ffffff; --ios-grouped: #f2f2f7; --ios-label: #000000; --ios-secondary: rgba(60,60,67,.6);
+  --ios-tertiary: rgba(60,60,67,.3); --ios-sep: rgba(60,60,67,.29); --ios-accent: #007aff; --ios-red: #ff3b30;
+  --ios-widget: #ffffff; --ios-fill: rgba(120,120,128,.12); --wall: linear-gradient(160deg, #8fb0e6 0%, #d9bfe0 55%, #f1d6bd 100%);
+  position: relative; width: 393px; height: 852px; border-radius: 55px; overflow: hidden;
+  background: var(--ios-bg); color: var(--ios-label); font-family: var(--sys); -webkit-font-smoothing: antialiased;
+}
+.phone.dark {
+  --ios-bg: #000000; --ios-grouped: #1c1c1e; --ios-label: #ffffff; --ios-secondary: rgba(235,235,245,.6);
+  --ios-tertiary: rgba(235,235,245,.3); --ios-sep: rgba(84,84,88,.6); --ios-accent: #0a84ff; --ios-red: #ff453a;
+  --ios-widget: #1c1c1e; --ios-fill: rgba(120,120,128,.26); --wall: linear-gradient(160deg, #0f1b3d 0%, #34224d 60%, #54303b 100%);
+}
+.phone button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.phone button:focus-visible, .phone input:focus-visible { outline: 2px solid var(--ios-accent); outline-offset: 2px; }
+.island { position: absolute; top: 11px; left: 50%; translate: -50% 0; width: 125px; height: 37px; border-radius: 20px; background: #000; z-index: 30; }
+.status { position: absolute; inset: 0 0 auto; height: 54px; display: flex; justify-content: space-between; align-items: center;
+  padding: 4px 32px 0 54px; font-weight: 600; font-size: 17px; z-index: 20; pointer-events: none; color: var(--ios-label); }
+.status .r { display: flex; gap: 6px; align-items: center; }
+.on-home .status { color: #fff; }
+.screen { position: absolute; inset: 0; }
+.homebar { position: absolute; bottom: 0; left: 50%; translate: -50% 0; width: 180px; height: 22px; border: 0; background: none; z-index: 40; padding: 0; }
+.homebar::before { content: ""; position: absolute; left: 20px; right: 20px; bottom: 8px; height: 5px; border-radius: 3px; background: var(--ios-label); }
+.on-home .homebar::before { background: #fff; }
+
+/* Home screen */
+.home { background: var(--wall); padding-top: 70px; }
+.grid { width: 338px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 68px); column-gap: 22px;
+  grid-auto-rows: 60px; row-gap: 38px; grid-auto-flow: row dense; }
+.icon { position: relative; width: 60px; height: 60px; border-radius: 14px; justify-self: center; border: 0; padding: 0; display: grid; place-items: center; }
+.icon span { position: absolute; top: 64px; left: 50%; translate: -50% 0; font-size: 11.5px; color: #fff; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.icon.app-todo { background: linear-gradient(#3d8bff, #0a5fe0); cursor: pointer; }
+.dock { position: absolute; left: 12px; right: 12px; bottom: 14px; height: 90px; border-radius: 34px; display: flex; justify-content: space-around; align-items: center;
+  background: rgba(255,255,255,.28); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.dark .dock { background: rgba(60,60,70,.35); }
+
+/* Widget */
+.widget { background: var(--ios-widget); border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 6px;
+  overflow: hidden; cursor: pointer; box-shadow: 0 2px 14px rgba(0,0,0,.1); }
+.widget.l { grid-column: span 4; grid-row: span 4; }
+.widget.m { grid-column: span 4; grid-row: span 2; }
+.widget.s { grid-column: span 2; grid-row: span 2; }
+.w-list { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; column-gap: 12px;
+  grid-template-rows: repeat(var(--rows), 19px); grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+.w-item { display: flex; align-items: center; gap: 7px; font-size: 13px; line-height: 17px; min-width: 0; }
+.w-item .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.w-check { position: relative; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ios-tertiary); background: none; padding: 0; }
+.w-check::after { content: ""; position: absolute; inset: -7px; } /* bigger tap target */
+.w-item.checking .w-check { background: var(--ios-accent); border-color: var(--ios-accent); }
+.w-item.checking .t { color: var(--ios-secondary); text-decoration: line-through; }
+.w-item.checking { animation: wfade .7s ease forwards; }
+@keyframes wfade { 0%, 55% { opacity: 1 } 100% { opacity: 0 } }
+.w-chips { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-content: flex-start;
+  gap: 5px; flex: 1; min-height: 0; overflow: hidden; }
+.w-chip { height: 24px; gap: 5px; padding: 0 9px 0 6px; border-radius: 12px; background: var(--ios-fill); max-width: 100%; }
+.w-chip .t { max-width: 140px; }
+.w-chip .w-check { width: 12px; height: 12px; }
+.w-chip.more { background: none; color: var(--ios-secondary); font-size: 12px; padding: 0 4px; }
+.w-more { font-size: 12px; color: var(--ios-secondary); padding-left: 21px; }
+.w-empty { margin: auto; font-size: 13px; color: var(--ios-secondary); }
+
+/* App */
+.app { background: var(--ios-bg); display: flex; flex-direction: column; padding-top: 54px; }
+.app:not([hidden]) { animation: launch .32s cubic-bezier(.2,.8,.2,1); }
+@keyframes launch { from { transform: scale(.9); opacity: 0; } }
+.nav { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 8px; flex: none; }
+.nav button { background: none; border: 0; color: var(--ios-accent); font-size: 17px; display: flex; align-items: center; gap: 5px; padding: 8px; }
+.nav .badge { font-size: 15px; font-variant-numeric: tabular-nums; }
+.large { font-size: 34px; font-weight: 700; letter-spacing: .01em; margin: 0 20px 6px; color: var(--ios-accent); }
+.scroll { flex: 1; overflow-y: auto; padding-bottom: 24px; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.row:not(.sw) .swipe-del { visibility: hidden; }
+.list { list-style: none; margin: 0; padding: 0; }
+.row { position: relative; overflow: hidden; }
+.row-c { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 11px 20px 0; background: var(--ios-bg);
+  touch-action: pan-y; transition: transform .25s ease; }
+.row-c.dragging { transition: none; }
+.check { flex: none; width: 24px; height: 24px; margin-top: -1px; padding: 0; border: 0; background: none; color: var(--ios-tertiary); }
+.row.done .check, .row.arch .check, .row.pending .check { color: var(--ios-accent); }
+.row-text { flex: 1; min-width: 0; padding-bottom: 11px; border-bottom: .5px solid var(--ios-sep); }
+.txt { display: block; width: 100%; font: inherit; font-size: 17px; line-height: 22px; color: var(--ios-label); background: none; border: 0; padding: 0; margin: 0; outline: none; }
+.txt:focus-visible { outline: none; }
+.row.done .txt, .row.arch .txt, .row.pending .txt { color: var(--ios-secondary); }
+.row-text small { display: block; font-size: 13px; color: var(--ios-secondary); margin-top: 2px; }
+.swipe-del { position: absolute; inset: 0 0 0 auto; width: 80px; background: var(--ios-red); display: flex; }
+.swipe-del button { flex: 1; border: 0; background: none; color: #fff; font-size: 15px; font-weight: 500; }
+.sec-h { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 20px 2px; font-size: 15px; font-weight: 600; color: var(--ios-secondary); }
+.foot { font-size: 13px; line-height: 18px; color: var(--ios-secondary); margin: 10px 20px 0; }
+.empty { text-align: center; color: var(--ios-secondary); font-size: 15px; padding: 40px 30px; }
+.toolbar { flex: none; padding: 8px 16px 34px; }
+.toolbar button { background: none; border: 0; color: var(--ios-accent); font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 8px; padding: 6px 4px; }
+
+/* ---------- Side panel ---------- */
+.panel { display: flex; flex-direction: column; gap: 22px; width: 100%; max-width: 340px; padding-top: 8px; }
+.panel h1 { font-size: 26px; font-weight: 700; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+.panel p, .panel li { font-size: 14px; line-height: 1.5; color: var(--muted); margin: 0; }
+.ctl { display: flex; flex-direction: column; gap: 7px; }
+.ctl > label, .panel h2 { font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.seg { display: flex; background: var(--seg); border-radius: 9px; padding: 2px; }
+.seg button, .btn { flex: 1; border: 0; background: none; padding: 7px 8px; border-radius: 7px; font: inherit; font-size: 13px; color: var(--fg); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--seg-on); box-shadow: 0 1px 3px rgba(0,0,0,.14); font-weight: 600; }
+.seg button:disabled { opacity: .4; cursor: default; }
+.day { display: flex; align-items: center; gap: 8px; }
+.day strong { flex: 1; font-size: 15px; font-variant-numeric: tabular-nums; }
+.btn { flex: none; background: var(--seg); padding: 7px 12px; }
+.panel button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.notes { border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+.notes ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.notes b { color: var(--fg); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<main class="wrap">
+  <section class="stage">
+    <div id="zoomer">
+      <div class="device">
+        <div class="phone on-home" id="phone">
+          <div class="island"></div>
+          <div class="status"><span>9:41</span>
+            <span class="r" aria-hidden="true">
+              <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.3c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 8 .6 10.2 10.2 0 0 0 .8 3.5L2 4.7a8.5 8.5 0 0 1 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2A6.8 6.8 0 0 0 8 4 6.8 6.8 0 0 0 3.2 5.9l1.2 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.4c.5 0 1 .2 1.3.5L8 11 6.7 9.6c.3-.3.8-.5 1.3-.5z"/></svg>
+              <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+            </span>
+          </div>
+
+          <!-- Home screen -->
+          <div class="screen home" id="home">
+            <div class="grid" id="grid"></div>
+            <div class="dock" id="dock"></div>
+          </div>
+
+          <!-- App: list -->
+          <div class="screen app" id="app" hidden>
+            <div class="nav"><span></span>
+              <button id="toArchive" aria-label="Open archive">
+                <span class="badge" id="archCount"></span>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg>
+              </button>
+            </div>
+            <h2 class="large">Todos</h2>
+            <div class="scroll">
+              <ul class="list" id="openList"></ul>
+              <div id="doneWrap">
+                <div class="sec-h"><span>Completed</span></div>
+                <ul class="list" id="doneList"></ul>
+                <p class="foot">Completed todos move to the archive 3 days after you check them off.</p>
+              </div>
+            </div>
+            <div class="toolbar">
+              <button id="newBtn"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 7v10M7 12h10" stroke="var(--ios-bg)" stroke-width="2.2" stroke-linecap="round"/></svg>New Todo</button>
+            </div>
+          </div>
+
+          <!-- App: archive -->
+          <div class="screen app" id="archive" hidden>
+            <div class="nav">
+              <button id="back"><svg width="13" height="21" viewBox="0 0 13 21"><path d="M11 2 2.5 10.5 11 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Todos</button><span></span>
+            </div>
+            <h2 class="large">Archive</h2>
+            <div class="scroll">
+              <ul class="list" id="archList"></ul>
+              <p class="foot">Tap a circle to bring a todo back. Swipe left to delete it for good.</p>
+            </div>
+          </div>
+
+          <button class="homebar" id="homebar" aria-label="Go to home screen"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div>
+      <h1>Cortex Todo</h1>
+      <p>Design proposal. Everything on the phone is clickable.</p>
+    </div>
+    <p>Tap a circle in the widget to finish a todo. Tap a todo or the widget to open the app. In the app, tap text to edit and swipe left to delete. Tap the bar at the bottom of the phone to go home.</p>
+
+    <div class="ctl"><label>Widget size</label>
+      <div class="seg" id="segSize"><button data-size="s">Small</button><button data-size="m">Medium</button><button data-size="l">Large</button></div></div>
+    <div class="ctl"><label>Widget layout</label>
+      <div class="seg" id="segCols"><button data-cols="chips">Chips</button><button data-cols="1">One column</button><button data-cols="2">Two columns</button></div></div>
+    <div class="ctl"><label>Appearance</label>
+      <div class="seg" id="segTheme"><button data-dark="0">Light</button><button data-dark="1">Dark</button></div></div>
+    <div class="ctl"><label>Simulated date</label>
+      <div class="day"><strong id="dayLabel"></strong><button class="btn" id="plusDay">+1 day</button><button class="btn" id="reset">Reset</button></div>
+      <p>Skip ahead to watch completed todos move to the archive.</p></div>
+
+    <div class="notes">
+      <h2>How it maps to iOS</h2>
+      <ul>
+        <li><b>Widget:</b> WidgetKit in small, medium and large. Circles are interactive buttons (iOS 17+), so you finish todos without opening the app.</li>
+        <li><b>Chips:</b> short todos pack side by side and long ones truncate, so the widget holds as many as fit. Built with a custom SwiftUI layout that hides what overflows and counts it as "+N more".</li>
+        <li><b>No header:</b> the widget is todos only, edge to edge. Tap any empty spot to open the app and add a todo there (widgets cannot take typing anyway).</li>
+        <li><b>App:</b> SwiftUI list, system font and colors, inline editing, swipe to delete, automatic light and dark.</li>
+        <li><b>Storage:</b> on-device, shared between app and widget through an App Group. No account.</li>
+        <li><b>Auto-archive:</b> 3 days after a todo is checked off it leaves the list and goes to Archive.</li>
+      </ul>
+      <h2>Open questions</h2>
+      <ul>
+        <li>Due dates or reminder notifications, or plain todos only?</li>
+        <li>iCloud sync to other devices?</li>
+        <li>A Lock Screen widget too?</li>
+      </ul>
+    </div>
+  </aside>
+</main>
+
+<script>
+const DAY = 864e5, BASE = new Date(2026, 10, 30, 9, 41).getTime();
+const ROWS = { s: 6, m: 6, l: 17 }; // 19px rows that fit in each widget height
+const OFF = '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+const ON = '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="var(--ios-bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let offset = 0, nextId = 1, todos = [];
+const state = { size: 'l', cols: 'chips', dark: matchMedia('(prefers-color-scheme: dark)').matches };
+const now = () => BASE + offset * DAY;
+const isArchived = t => t.done && now() - t.doneAt >= 3 * DAY;
+const mk = (text, daysAgo) => ({ id: nextId++, text, done: daysAgo != null, doneAt: daysAgo != null ? BASE - daysAgo * DAY : null });
+
+function seed() {
+  offset = 0; nextId = 1;
+  todos = ['Call dentist', 'Buy oat milk', 'Pay electricity bill', 'Return library books', 'Email Ayşe about Friday',
+    'Renew passport', 'Pick up dry cleaning', 'Book flights for February', 'Fix bike tire', 'Water plants',
+    'Send invoice #214', 'Car service on Thursday', 'Order printer ink', 'Back up laptop', "Plan mom's birthday",
+    'Cancel unused subscription', 'Gym 7am'].map(t => mk(t))
+    .concat([mk('Groceries', 0.2), mk('Haircut', 1.5), mk('Tax docs to accountant', 2.6), mk('Clean fridge', 5), mk('Update resume', 9)]);
+}
+
+const archLabel = t => {
+  const left = Math.ceil((t.doneAt + 3 * DAY - now()) / DAY);
+  return left <= 1 ? 'Archives tomorrow' : `Archives in ${left} days`;
+};
+const fmt = ms => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+/* ---------- Home screen ---------- */
+const DECOR = ['Mail', 'Notes', 'Photos', 'Maps', 'Music', 'Camera', 'Clock', 'Weather', 'Wallet', 'Files', 'News', 'Books',
+  'Calendar', 'Settings', 'Fitness', 'Home', 'Translate', 'Stocks', 'Podcasts', 'Health'];
+const tint = i => { const h = (i * 47 + 190) % 360; return `linear-gradient(hsl(${h} 45% 70%), hsl(${h + 15} 45% 56%))`; };
+const TODO_ICON = '<button class="icon app-todo" data-open="app" aria-label="Open Todos"><svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="2"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Todos</span></button>';
+
+function renderHome() {
+  const cells = { s: 4, m: 8, l: 16 }[state.size];
+  let icons = TODO_ICON;
+  for (let i = 0; i < 24 - cells - 1; i++) icons += `<div class="icon" style="background:${tint(i)}" aria-hidden="true"><span>${DECOR[i]}</span></div>`;
+  $('grid').innerHTML = `<div class="widget ${state.size}" id="widget" role="group" aria-label="Todos widget"></div>` + icons;
+  $('dock').innerHTML = [3, 7, 11, 15].map(i => `<div class="icon" style="background:${tint(i + 30)}" aria-hidden="true"></div>`).join('');
+  renderWidget();
+}
+
+function renderWidget() {
+  const w = $('widget'); if (!w) return;
+  const open = todos.filter(t => !t.done && t.text.trim());
+  const chips = state.cols === 'chips';
+  const item = (t, cls) => `<li class="${cls}" data-id="${t.id}"><button class="w-check" aria-label="Complete ${esc(t.text)}"></button><span class="t">${esc(t.text)}</span></li>`;
+  let list;
+  if (chips) {
+    list = `<ul class="w-chips">${open.map(t => item(t, 'w-item w-chip')).join('')}</ul>`;
+  } else {
+    const rows = ROWS[state.size], cols = +state.cols, cap = rows * cols;
+    const shown = open.length > cap ? open.slice(0, cap - 1) : open;
+    const more = open.length - shown.length;
+    list = `<ul class="w-list" style="--rows:${rows};--cols:${cols}">${shown.map(t => item(t, 'w-item')).join('')}${more ? `<li class="w-more">+${more} more</li>` : ''}</ul>`;
+  }
+  w.innerHTML = open.length ? list : '<p class="w-empty">Nothing to do</p>';
+  if (chips && open.length) fitChips(w.querySelector('.w-chips'));
+}
+
+// Drop chips that wrap past the widget's bottom edge and replace them with "+N more".
+function fitChips(ul) {
+  const H = ul.clientHeight; if (!H) return; // widget not on screen; refit when home is shown
+  const fits = el => el.offsetTop + el.offsetHeight <= H;
+  let hidden = 0;
+  while (ul.lastElementChild && !fits(ul.lastElementChild)) { ul.lastElementChild.remove(); hidden++; }
+  if (!hidden) return;
+  const m = document.createElement('li');
+  m.className = 'w-chip more'; ul.append(m);
+  do { m.textContent = `+${hidden} more`; } while (!fits(m) && m.previousElementSibling && (m.previousElementSibling.remove(), ++hidden));
+}
+
+/* ---------- App ---------- */
+function rowHTML(t, kind) {
+  const sub = kind === 'done' ? archLabel(t) : kind === 'arch' ? 'Done ' + fmt(t.doneAt) : '';
+  const text = kind === 'arch' ? `<span class="txt">${esc(t.text)}</span>` : `<input class="txt" value="${esc(t.text)}" aria-label="Todo text" enterkeyhint="done">`;
+  return `<li class="row ${kind}" data-id="${t.id}"><div class="swipe-del"><button data-act="del">Delete</button></div>
+    <div class="row-c"><button class="check" data-act="toggle" aria-label="${t.done ? 'Mark not done' : 'Mark done'}">${t.done ? ON : OFF}</button>
+    <div class="row-text">${text}${sub ? `<small>${sub}</small>` : ''}</div></div></li>`;
+}
+
+function renderApp() {
+  const open = todos.filter(t => !t.done);
+  const done = todos.filter(t => t.done && !isArchived(t)).sort((a, b) => b.doneAt - a.doneAt);
+  const arch = todos.filter(isArchived).sort((a, b) => b.doneAt - a.doneAt);
+  $('openList').innerHTML = open.map(t => rowHTML(t, 'open')).join('') || '<li class="empty">No todos. Tap New Todo to add one.</li>';
+  $('doneWrap').hidden = !done.length;
+  $('doneList').innerHTML = done.map(t => rowHTML(t, 'done')).join('');
+  $('archList').innerHTML = arch.map(t => rowHTML(t, 'arch')).join('') || '<li class="empty">Nothing archived yet.</li>';
+  $('archCount').textContent = arch.length || '';
+}
+
+function renderPanel() {
+  const p = (seg, attr, val) => $(seg).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset[attr] == val));
+  p('segSize', 'size', state.size); p('segCols', 'cols', state.cols); p('segTheme', 'dark', +state.dark);
+  $('segCols').querySelectorAll('button').forEach(b => b.disabled = state.size === 's' && b.dataset.cols === '2');
+  $('dayLabel').textContent = new Date(now()).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  $('phone').classList.toggle('dark', state.dark);
+}
+
+function render() { renderHome(); renderApp(); renderPanel(); }
+
+function show(name) {
+  ['home', 'app', 'archive'].forEach(s => $(s).hidden = s !== name);
+  $('phone').classList.toggle('on-home', name === 'home');
+  if (name === 'home') renderWidget();
+}
+
+function addNew() {
+  const t = { id: nextId++, text: '', done: false, doneAt: null };
+  todos.push(t); renderApp();
+  $('openList').querySelector(`[data-id="${t.id}"] input`).focus();
+}
+
+const byId = id => todos.find(t => t.id === +id);
+function toggle(t) { t.done = !t.done; t.doneAt = t.done ? now() : null; }
+
+/* ---------- Events ---------- */
+$('grid').addEventListener('click', e => {
+  if (e.target.closest('[data-open]')) return show('app');
+  if (!e.target.closest('#widget')) return;
+  const li = e.target.closest('.w-item');
+  if (e.target.closest('.w-check') && li) {
+    if (li.classList.contains('checking')) return;
+    toggle(byId(li.dataset.id)); li.classList.add('checking');
+    setTimeout(() => { renderWidget(); renderApp(); }, 700);
+    return;
+  }
+  show('app');
+});
+
+const phone = $('phone');
+phone.addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]'); if (!btn) return;
+  const li = btn.closest('.row'), t = byId(li.dataset.id);
+  if (btn.dataset.act === 'del') { todos = todos.filter(x => x !== t); render(); return; }
+  toggle(t);
+  if (li.classList.contains('arch')) return render();
+  btn.innerHTML = t.done ? ON : OFF; li.classList.toggle('pending', t.done);
+  setTimeout(render, 600); // short pause so you see the check before the row moves, like Reminders
+});
+phone.addEventListener('input', e => {
+  if (!e.target.matches('input.txt')) return;
+  byId(e.target.closest('.row').dataset.id).text = e.target.value; renderWidget();
+});
+phone.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.matches('input.txt')) return;
+  const li = e.target.closest('.row');
+  if (e.target.value.trim() && li.classList.contains('open') && !li.nextElementSibling) addNew(); else e.target.blur();
+});
+phone.addEventListener('focusout', e => {
+  if (!e.target.matches('input.txt') || e.target.value.trim()) return;
+  const t = byId(e.target.closest('.row').dataset.id);
+  setTimeout(() => { todos = todos.filter(x => x !== t); renderApp(); renderWidget(); });
+});
+
+// Swipe left to reveal Delete
+let drag = null;
+phone.addEventListener('pointerdown', e => {
+  phone.querySelectorAll('.row-c').forEach(c => { if (c._x && !c.parentNode.contains(e.target)) { c._x = 0; c.style.transform = ''; c.parentNode.classList.remove('sw'); } });
+  const c = e.target.closest('.row-c'); if (!c) return;
+  drag = { c, x: e.clientX, y: e.clientY, base: c._x || 0, active: false };
+});
+phone.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (!drag.active) {
+    if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
+    drag.active = true; drag.c.classList.add('dragging'); drag.c.parentNode.classList.add('sw'); drag.c.setPointerCapture(e.pointerId);
+  }
+  drag.c._x = Math.min(0, Math.max(-120, drag.base + dx));
+  drag.c.style.transform = `translateX(${drag.c._x}px)`;
+});
+const endDrag = () => {
+  if (!drag) return;
+  if (drag.active) {
+    const c = drag.c; c.classList.remove('dragging');
+    c._x = c._x < -40 ? -80 : 0; c.style.transform = c._x ? `translateX(${c._x}px)` : '';
+    if (!c._x) setTimeout(() => c.parentNode.classList.remove('sw'), 250);
+    c._dragged = true; setTimeout(() => c._dragged = false);
+  }
+  drag = null;
+};
+phone.addEventListener('pointerup', endDrag);
+phone.addEventListener('pointercancel', endDrag);
+phone.addEventListener('click', e => { const c = e.target.closest('.row-c'); if (c && c._dragged) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
+$('toArchive').onclick = () => show('archive');
+$('back').onclick = () => show('app');
+$('newBtn').onclick = addNew;
+$('homebar').onclick = () => { document.activeElement.blur(); show('home'); };
+
+$('segSize').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.size = b.dataset.size; if (state.size === 's' && state.cols === '2') state.cols = '1'; render(); };
+$('segCols').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { state.cols = b.dataset.cols; render(); } };
+$('segTheme').onclick = e => { const b = e.target.closest('button'); if (b) { state.dark = b.dataset.dark === '1'; renderPanel(); } };
+$('plusDay').onclick = () => { offset++; render(); };
+$('reset').onclick = () => { seed(); render(); show('home'); };
+
+function fit() {
+  const avail = innerWidth >= 820 ? 415 : innerWidth - 32;
+  $('zoomer').style.zoom = Math.max(0.55, Math.min(1, avail / 415, (innerHeight - 48) / 874));
+}
+addEventListener('resize', fit);
+
+seed(); fit(); render();
+// self-check: archive boundary is exactly 3 days after completion
+console.assert(isArchived({ done: true, doneAt: now() - 3 * DAY }) && !isArchived({ done: true, doneAt: now() - 2.9 * DAY }) && !isArchived({ done: false }), 'archive rule');
+</script>
