@@ -19,3 +19,6 @@ build/
 
 # Local Claude settings
 .claude/settings.local.json
+
+# Personal signing overrides
+Config/Local.xcconfig

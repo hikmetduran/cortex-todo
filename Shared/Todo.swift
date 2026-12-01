@@ -16,7 +16,8 @@ struct Todo: Codable, Identifiable, Hashable, Sendable {
 
 /// The todo list lives in one JSON file in the App Group container, shared by the app and the widget.
 enum TodoFile {
-    static let appGroup = "group.com.hikmetduran.CortexTodo"
+    /// Set by APP_GROUP_ID in Config/Signing.xcconfig, through each target's Info.plist.
+    static let appGroup = Bundle.main.object(forInfoDictionaryKey: "AppGroupID") as? String ?? ""
 
     static var url: URL {
         // shortcut: without the App Group entitlement this falls back to app-private storage and the widget sees nothing; fix signing if that happens.

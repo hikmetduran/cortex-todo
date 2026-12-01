@@ -1,0 +1,7 @@
+// Signing and identifiers for every target.
+// To build your own copy: copy Local.xcconfig.example to Local.xcconfig (git-ignored) and set your values there.
+DEVELOPMENT_TEAM = 9RGF937247
+BUNDLE_ID_PREFIX = com.hikmetduran
+APP_GROUP_ID = group.$(BUNDLE_ID_PREFIX).CortexTodo
+
+#include? "Local.xcconfig"
