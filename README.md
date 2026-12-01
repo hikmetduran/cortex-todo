@@ -28,7 +28,7 @@ A tiny, fully native iPhone todo app built around one idea: keep your todos on t
    ```bash
    cp Config/Local.xcconfig.example Config/Local.xcconfig
    ```
-   Then edit `Config/Local.xcconfig`: set `DEVELOPMENT_TEAM` to your team ID and `BUNDLE_ID_PREFIX` to something you own, like `com.yourname`. This file is git-ignored. Bundle IDs and the App Group ID are derived from it, so you don't need to touch the project file.
+   Then edit `Config/Local.xcconfig`: set `DEVELOPMENT_TEAM` to your team ID and `BUNDLE_ID_PREFIX` to something you own, like `com.yourname`. This file is git-ignored. Bundle IDs and the App Group ID are derived from it, so you don't need to touch the project file. Don't set Team or Bundle Identifier in Xcode's Signing & Capabilities tab: that writes them into `project.pbxproj`.
 3. Pick the `CortexTodo` scheme and run it on a simulator or your iPhone.
 4. Add the widget: long-press the app icon on the Home Screen and pick a widget size.
 
@@ -37,8 +37,10 @@ App Groups need a paid Apple Developer account when running on a real device. In
 ## Running the tests
 
 ```bash
-xcodebuild test -project CortexTodo.xcodeproj -scheme CortexTodo -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+xcodebuild test -project CortexTodo.xcodeproj -scheme CortexTodo -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
+
+Any iPhone simulator on iOS 26 or later works. List yours with `xcrun simctl list devices available`.
 
 ## Project structure
 

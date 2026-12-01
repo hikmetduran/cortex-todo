@@ -11,7 +11,7 @@ Thanks for helping out. Cortex Todo is meant to stay small, fast and fully nativ
 ## Setup
 
 1. Fork and clone the repo.
-2. Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and set your own `DEVELOPMENT_TEAM` and `BUNDLE_ID_PREFIX`. Never commit that file. It's git-ignored.
+2. Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and set your own `DEVELOPMENT_TEAM` and `BUNDLE_ID_PREFIX`. Never commit that file. It's git-ignored. Don't set Team or Bundle Identifier in Xcode's Signing & Capabilities tab: that writes them into `project.pbxproj`.
 3. Open `CortexTodo.xcodeproj` and run the `CortexTodo` scheme.
 
 ## Pull requests
@@ -19,8 +19,9 @@ Thanks for helping out. Cortex Todo is meant to stay small, fast and fully nativ
 - The project builds with zero warnings. Keep it that way.
 - Run the tests before opening a PR:
   ```bash
-  xcodebuild test -project CortexTodo.xcodeproj -scheme CortexTodo -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+  xcodebuild test -project CortexTodo.xcodeproj -scheme CortexTodo -destination 'platform=iOS Simulator,name=iPhone 17'
   ```
+- `project.pbxproj` has no `DEVELOPMENT_TEAM` or bundle ID changes.
 - Add or update a test when you change logic in `Shared/` (the packing or archive rules).
 - For UI changes, include a screenshot in light and dark mode.
 - Check that the widget still works in the small, medium and large sizes.
