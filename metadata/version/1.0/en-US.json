@@ -1,7 +1,0 @@
-{
-  "description": "Cortex Todo keeps your todo list on your Home Screen, and fits as many todos there as possible.\n\nMost list widgets show one todo per line, so a few long ones fill the space. Cortex Todo packs short todos side by side as small chips. A medium widget holds about seven; a large one, more than twenty. Anything that doesn't fit shows as \"+N more\", so you always know what's left.\n\nTAP TO FINISH\nTap the circle on a chip and the todo is done. No need to open the app.\n\nHOME AND LOCK SCREEN\n• Small, medium and large Home Screen widgets\n• Rectangular, inline and circular Lock Screen widgets\n\nA PLAIN LIST\n• Add a todo, type, press Return for the next one\n• Edit inline, swipe to delete\n• Finished todos move to the archive after 3 days. Restore them from there if you need to.\n\nPRIVATE BY DESIGN\nNo account, no sign-up, no ads, no tracking. The app never connects to the internet. Your todos are stored only on your iPhone.\n\nFree and open source: github.com/hikmetduran/cortex-todo",
-  "keywords": "checklist,reminder,planner,organizer,simple,minimal,offline,private,errands,chores,shopping,gtd",
-  "promotionalText": "The widget packs your todos side by side, so you see far more at a glance. Tap a circle to finish one, right on the Home Screen.",
-  "supportUrl": "https://github.com/hikmetduran/cortex-todo/issues",
-  "marketingUrl": "https://github.com/hikmetduran/cortex-todo"
-}

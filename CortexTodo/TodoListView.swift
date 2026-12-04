@@ -72,6 +72,7 @@ struct TodoListView: View {
                 }
             }
         }
+        .frame(maxWidth: 720) // readable column on iPad; no effect on iPhone
     }
 
     private func add(_ proxy: ScrollViewProxy) {

@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import WidgetKit
 
-/// The Home Screen widget's chip layout. In Shared so the app's screenshot showcase renders the real thing.
+/// The Home Screen widget's chip layout.
 struct TodoChipsView: View {
     let todos: [Todo]
 
