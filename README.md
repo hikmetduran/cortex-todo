@@ -75,9 +75,9 @@ Everything runs from the terminal with [asc](https://github.com/rorkai/App-Store
 3. **Build.** Bump `CURRENT_PROJECT_VERSION`, then archive and upload:
    ```bash
    asc xcode archive --project CortexTodo.xcodeproj --scheme CortexTodo --configuration Release --destination 'generic/platform=iOS' --archive-path .asc/artifacts/CortexTodo.xcarchive --overwrite --xcodebuild-flag=-allowProvisioningUpdates
-   asc xcode export --archive-path .asc/artifacts/CortexTodo.xcarchive --export-options .asc/artifacts/UploadExportOptions.plist --xcodebuild-flag=-allowProvisioningUpdates --wait
+   asc xcode export --archive-path .asc/artifacts/CortexTodo.xcarchive --export-options Config/UploadExportOptions.plist --xcodebuild-flag=-allowProvisioningUpdates --wait
    ```
-   `UploadExportOptions.plist` sets `method` app-store-connect and `destination` upload.
+   `Config/UploadExportOptions.plist` sets `method` app-store-connect and `destination` upload.
 4. **Submit.** `asc validate --app APP_ID --version-id VERSION_ID`, fix what it lists, then `asc review submit --app APP_ID --version 1.0 --build-id BUILD_ID --confirm`.
 
 ## Contributing
