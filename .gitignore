@@ -22,3 +22,6 @@ build/
 
 # Personal signing overrides
 Config/Local.xcconfig
+
+# Generated App Store screenshots (scripts/screenshots.sh)
+screenshots/
