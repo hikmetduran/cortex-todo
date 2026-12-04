@@ -1,0 +1,7 @@
+{
+  "description": "Cortex Todo puts your todo list where you'll actually see it: on your Home Screen.\n\nThe widget packs your todos side by side as small chips, so even a medium widget shows far more than a plain list. Tap a circle to finish a todo without opening the app.\n\n• Dense Home Screen widgets in small, medium and large\n• Tap to complete, right from the widget\n• Lock Screen widgets: rectangular, inline and circular\n• A clean native app: add, edit inline, swipe to delete\n• Completed todos move to the archive after 3 days\n• Private: no account, no tracking, no network. Your todos stay on your iPhone.\n\nFree and open source.",
+  "keywords": "todo,widget,to-do list,tasks,checklist,reminders,home screen,lock screen,simple,minimal,productivity",
+  "promotionalText": "Keep your todos on the Home Screen, and fit as many as possible.",
+  "supportUrl": "https://github.com/hikmetduran/cortex-todo/issues",
+  "marketingUrl": "https://github.com/hikmetduran/cortex-todo"
+}
