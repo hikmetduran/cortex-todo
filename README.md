@@ -79,6 +79,7 @@ Everything runs from the terminal with [asc](https://github.com/rorkai/App-Store
    ```
    `Config/UploadExportOptions.plist` sets `method` app-store-connect and `destination` upload.
 4. **Submit.** `asc validate --app APP_ID --version-id VERSION_ID`, fix what it lists, then `asc review submit --app APP_ID --version 1.0 --build-id BUILD_ID --confirm`.
+   Apple can still refuse with "unfulfilled compliance requirement", which `asc validate` can't see. Check: every age rating question answered (newer ones such as `datingAndRelationships` and `sharedLocation` can stay unset), the medical device declaration (`asc web apps medical-device set --declared false`), and App Information → App Compliance on the website (China mainland asks for a security assessment and an AI content declaration).
 
 ## Contributing
 
