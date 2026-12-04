@@ -31,11 +31,14 @@ extension [Todo] {
         "Pay parking ticket", "Update resume", "Defrost freezer", "Buy birthday card", "Clean gutters",
     ].map { Todo(text: $0) }
 
-    /// Screenshot data for the app's list: open todos plus two finished yesterday.
+    /// Screenshot data: open todos, two finished yesterday, and an archive from last week.
     static var demo: [Todo] {
+        let day: TimeInterval = 86_400
         let open = samples.prefix(7).map { Todo(text: $0.text) }
-        let done = ["Renew gym membership", "Reply to landlord"].map { Todo(text: $0, doneAt: .now.addingTimeInterval(-86_400)) }
-        return open + done
+        let done = ["Renew gym membership", "Reply to landlord"].map { Todo(text: $0, doneAt: .now.addingTimeInterval(-day)) }
+        let archived = ["Book car service", "Buy running shoes", "Send tax documents", "Cancel trial", "Pick up prescription", "Mail birthday card"]
+            .enumerated().map { Todo(text: $1, doneAt: .now.addingTimeInterval(-day * Double(4 + $0))) }
+        return open + done + archived
     }
 }
 #endif

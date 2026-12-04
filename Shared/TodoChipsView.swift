@@ -84,7 +84,7 @@ enum ChipMetrics {
 
 extension [Todo] {
     static let samples: [Todo] = [
-        "Call dentist", "Buy oat milk", "Pay electricity bill", "Return library books", "Email Ayşe about Friday",
+        "Call dentist", "Buy oat milk", "Pay electricity bill", "Return library books", "Email Sam about Friday",
         "Renew passport", "Pick up dry cleaning", "Book flights for February", "Fix bike tire", "Water plants",
         "Send invoice #214", "Car service on Thursday", "Order printer ink", "Back up laptop", "Plan mom's birthday",
         "Cancel unused subscription", "Gym 7am",

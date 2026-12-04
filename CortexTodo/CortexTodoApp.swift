@@ -5,10 +5,14 @@ import WidgetKit
 struct CortexTodoApp: App {
     @State private var store: TodoStore
     @Environment(\.scenePhase) private var scenePhase
+    #if DEBUG
+    @State private var showcase = UserDefaults.standard.bool(forKey: "showcase")
+    #endif
 
     init() {
         #if DEBUG
         // App Store screenshots: scripts/screenshots.sh launches with -demo YES, which replaces the todo list.
+        // goldie can't pass launch arguments, so its flows tap the invisible buttons below instead.
         if UserDefaults.standard.bool(forKey: "demo") { TodoFile.update { $0 = .demo } }
         #endif
         _store = State(initialValue: TodoStore())
@@ -17,7 +21,18 @@ struct CortexTodoApp: App {
     var body: some Scene {
         WindowGroup {
             #if DEBUG
-            if UserDefaults.standard.bool(forKey: "showcase") { WidgetShowcase() } else { list }
+            if showcase {
+                WidgetShowcase()
+            } else {
+                list.overlay(alignment: .topLeading) {
+                    // Invisible, but tappable and in the accessibility tree, for goldie's flows (.argent/flows/store-*).
+                    HStack {
+                        Button("Load demo todos") { TodoFile.update { $0 = .demo }; store.reload() }
+                        Button("Show widget showcase") { TodoFile.update { $0 = .demo }; showcase = true }
+                    }
+                    .foregroundStyle(.clear)
+                }
+            }
             #else
             list
             #endif

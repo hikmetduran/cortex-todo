@@ -1,0 +1,5 @@
+executionPrerequisite: >-
+  Demo list, two todos just completed.
+steps:
+  - tap: { text: Archive }
+  - wait: 3000

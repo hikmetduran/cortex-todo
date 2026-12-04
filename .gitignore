@@ -25,3 +25,7 @@ Config/Local.xcconfig
 
 # Generated App Store screenshots (scripts/screenshots.sh)
 screenshots/
+
+# goldie renders (goldie/goldie.config.ts)
+goldie/out/
+.argent/recordings/

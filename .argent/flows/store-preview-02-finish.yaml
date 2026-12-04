@@ -1,0 +1,10 @@
+executionPrerequisite: >-
+  Demo list, keyboard closed, "Call dentist" the first row.
+steps:
+  - echo: Checkbox of the first row (describe, iPhone 17 Pro Max); a finished todo moves down, so the next todo takes its place.
+  - tool: gesture-tap
+    args: { x: 0.075, y: 0.204 }
+  - wait: 2000
+  - tool: gesture-tap
+    args: { x: 0.075, y: 0.204 }
+  - wait: 2500

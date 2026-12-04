@@ -30,8 +30,8 @@ Most todo apps are blue or red; marigold is the one thing to keep consistent eve
 
 ## Type
 
-SF Pro Rounded (Apple's system font): Bold for store headlines, Regular for anything longer. The rounded terminals
-echo the chips. One family only. Headlines short, sentence case, no exclamation marks.
+DM Sans (open font licence): Bold for store headlines, Regular for subheads. Its round, open letters sit well next to
+the chips. Inside the app, the system font (SF Pro) as iOS draws it. Headlines short, sentence case, no exclamation marks.
 
 ## Voice
 
