@@ -24,5 +24,6 @@
   "userGeneratedContent": false,
   "ageRatingOverride": "NONE",
   "ageRatingOverrideV2": "NONE",
-  "koreaAgeRatingOverride": "NONE"
+  "koreaAgeRatingOverride": "NONE",
+  "socialMediaAgeRestricted": false
 }

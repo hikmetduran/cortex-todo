@@ -51,13 +51,34 @@ Any iPhone simulator on iOS 26 or later works. List yours with `xcrun simctl lis
 | `Shared/` | Code compiled into both: the `Todo` model, the JSON file store, the widget's complete intent, and the chip packing logic |
 | `CortexTodoTests/` | Unit tests (Swift Testing) |
 | `Config/` | Signing settings, entitlements and Info.plists |
-| `design/` | The original clickable HTML prototype, kept for reference |
+| `design/` | The original clickable HTML prototype, and the brand mark, icon sources and guidelines (`design/brand/`) |
+| `metadata/` | App Store listing, categories, age rating and privacy labels, in `asc` format |
+| `goldie/`, `.argent/flows/` | App Store screenshot and preview video pipeline |
 
 ## How it works
 
 - The app and the widget share one JSON file in an App Group container. Reads and writes go through `NSFileCoordinator`, so the two processes never overwrite each other.
 - The widget measures each title and packs chips row by row (`Shared/ChipPacker.swift`), so it knows exactly how many fit and can show an accurate "+N more".
 - Archiving isn't a background job: a todo counts as archived once 3 days have passed since it was completed.
+
+## Releasing to the App Store
+
+Everything runs from the terminal with [asc](https://github.com/rorkai/App-Store-Connect-CLI) and [goldie](https://www.npmjs.com/package/goldie). One-time setup: `brew install asc`, then `asc auth login` with an App Store Connect API key.
+
+1. **Store assets.** Build Debug for the simulator into `.build`, then render the framed screenshots and preview video. The Debug build has hidden buttons the flows tap to load demo todos; Release has none of it.
+   ```bash
+   xcodebuild build -project CortexTodo.xcodeproj -scheme CortexTodo -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' -derivedDataPath .build
+   export GOLDIE_CONFIG=$PWD/goldie/goldie.config.ts
+   npx -y goldie@0 capture && npx -y goldie@0 frame && npx -y goldie@0 preview && npx -y goldie@0 verify
+   ```
+2. **Listing.** Edit `metadata/`, then push it with `asc metadata apply` and upload the assets with `asc screenshots upload` / `asc video-previews upload`.
+3. **Build.** Bump `CURRENT_PROJECT_VERSION`, then archive and upload:
+   ```bash
+   asc xcode archive --project CortexTodo.xcodeproj --scheme CortexTodo --configuration Release --destination 'generic/platform=iOS' --archive-path .asc/artifacts/CortexTodo.xcarchive --overwrite --xcodebuild-flag=-allowProvisioningUpdates
+   asc xcode export --archive-path .asc/artifacts/CortexTodo.xcarchive --export-options .asc/artifacts/UploadExportOptions.plist --xcodebuild-flag=-allowProvisioningUpdates --wait
+   ```
+   `UploadExportOptions.plist` sets `method` app-store-connect and `destination` upload.
+4. **Submit.** `asc validate --app APP_ID --version-id VERSION_ID`, fix what it lists, then `asc review submit --app APP_ID --version 1.0 --build-id BUILD_ID --confirm`.
 
 ## Contributing
 
